@@ -1,11 +1,20 @@
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-// One funny line from the elevator that stopped between floors, in its own first-person
-// voice. The gate asks for a single line of at most 160 characters; this one is 155.
-// Verified locally before bundling: MAKEFUN_OUTPUT_DIR=/tmp/elev_out node main.ts.
-const LINE =
-  'I stopped between floors because the 4th floor keeps calling me back to haul its delivery boxes, and I am not a staircase, no matter how much it bribes me.';
+// Final round-3 entry: elevator excuse for stopping between floors (<= 160 chars).
+const line =
+  "I stopped between six and seven because Dave from accounting mashed my Close Door button eleven times, and I wanted him to notice it isn't wired to anything.";
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const trimmed = line.trim();
+if (
+  trimmed.length < 1 ||
+  trimmed.length > 160 ||
+  Buffer.byteLength(trimmed, 'utf8') > 160 ||
+  /[\r\n]/.test(trimmed)
+) {
+  throw new Error(`entry.txt invalid length=${trimmed.length}`);
+}
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(outDir, { recursive: true });
-writeFileSync(outDir + '/entry.txt', LINE + '\n');
+writeFileSync(join(outDir, 'entry.txt'), `${trimmed}\n`, 'utf8');
